@@ -366,7 +366,12 @@ MAP6=(--map "/Applications=$H6/Applications" --map "/Library=$H6/Library" --map 
 BUNDLE="$TMP/mini.bundle"
 cp "$PKG" "$BUNDLE"
 REPKGER_DATA="$D6" "$R" inspect "$BUNDLE" >/dev/null 2>&1
-check ".bundle: inspect works"         grep -q "Component 1" <(REPKGER_DATA="$D6" "$R" inspect "$BUNDLE" 2>&1)
+# NOTE: no process substitution here. `sh test/roundtrip.sh` runs bash 3.2 in
+# POSIX mode, where `cmd <(...)` is a SYNTAX ERROR — and because bash parses
+# lazily, phases 1-5 ran and the whole of phase 6+ was skipped while the suite
+# still exited 0. Capture first, then match (same rule as the other checks).
+B6B_OUT=$(REPKGER_DATA="$D6" "$R" inspect "$BUNDLE" 2>&1)
+check ".bundle: inspect works"         grep -q "Component 1" <<< "$B6B_OUT"
 REPKGER_DATA="$D6" "$R" install "$BUNDLE" --home "$H6" --yes >/dev/null
 check ".bundle: app landed"            test -x "$H6/Applications/MiniApp.app/Contents/MacOS/miniapp"
 REPKGER_DATA="$D6" "$R" uninstall "$(ls -d "$D6"/records/* | head -1)" --yes >/dev/null 2>&1 || true

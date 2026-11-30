@@ -16,6 +16,16 @@ Read these before touching the matching areas.
   refs deliberately — phase 5 verifies the redone pkg's embedded script is
   home-mapped. Don't "simplify" them away.
 
+- **NO process substitution (`<(…)`) anywhere in `test/roundtrip.sh`.** The suite
+  is run as `sh test/roundtrip.sh`, and `/bin/sh` on macOS is bash 3.2 in **POSIX
+  mode**, where `cmd <(…)` is a *syntax error*. bash parses lazily, so the failure
+  surfaced at the offending line, AFTER phases 1-5 had printed `ok` — phases 6 and 7
+  never ran and the suite still exited **0**. It had been hiding phase 6 (dmg/bundle/
+  zip) and phase 7 (script sanitization) entirely. `bash -n` does **not** catch this
+  (it exits 0 on the same file); `sh -n` does (exit 2). Gate on `sh -n test/roundtrip.sh`
+  and capture-then-match (`X="$(cmd)"; grep -q … <<<"$X"`) as the other checks do.
+  After the fix: **112 checks, 0 failed, phases 1-7 all reached.**
+
 ## pkg internals / tools
 
 - `xar -xf <pkgbuild-made.pkg> Scripts` extracts the Scripts member as a

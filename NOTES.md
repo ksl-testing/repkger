@@ -1,5 +1,33 @@
 # NOTES — dev notes for repkger
 
+## Session notes — 2026-11-30 — the suite was silently skipping its last two phases
+
+### Fixed
+
+- `test/roundtrip.sh` phase 6 used process substitution:
+  `check "…" grep -q "Component 1" <(REPKGER_DATA=… "$R" inspect "$BUNDLE" 2>&1)`.
+  The suite runs under `sh`, which on macOS is bash 3.2 in POSIX mode, where `<(…)`
+  is a syntax error. bash parses lazily, so everything printed `ok` up to that line,
+  then the run died — **phases 6 (.dmg/.bundle/.zip/directory input) and 7 (script
+  sanitization, `--run-scripts`, enhanced inspect) never executed**, while the script
+  still exited 0. Replaced with capture-then-match, the pattern the other checks use.
+  Result: **112 passed, 0 failed, phases 1-7 all reached** (was: 5 phases, silent exit).
+
+### Learned
+
+- A green suite can be a truncated suite. The tell was `wc -l` on the log and the
+  absence of the later phase banners, not the exit code.
+- `bash -n test/roundtrip.sh` exits **0** on the broken file — it parses in non-POSIX
+  mode. `sh -n test/roundtrip.sh` exits **2**. When a script is *run* with `sh`, it
+  must be *checked* with `sh -n`.
+- Same family as the heredoc gotcha already in AGENTS.md: the shell that runs the
+  file is not necessarily the shell that checks it.
+
+### Next
+
+- Phase 6's `.zip` and directory-input cases are the obvious gap if more coverage is
+  wanted; the phase now actually runs, so failures there will finally be visible.
+
 ## Architecture (single-file bash CLI + AppleScript GUI)
 
 1. **Expand**: `pkgutil --expand-full <pkg> <dir>` extracts payloads into
