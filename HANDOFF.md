@@ -1,8 +1,54 @@
-# HANDOFF — repkger + ksl-testing/tap (written 2026-08-11)
+# HANDOFF — repkger + ksl-testing/tap (written 2026-08-11; updated 2026-12-04)
 
 A cacheless agent can pick up from this file. Read `README.md`, `llms.md`,
 `llms/STATUS.md`, `llms/ROADMAP.md`, and `NOTES.md` for depth; this is the
 state + next steps.
+
+## Session update (2026-12-04) — docs realigned; the 2026-11-30 test fix is the tip of `main`
+
+**State:** `main` is at `0e11979` (2026-11-30), clean and pushed to
+`origin/main`. No new release was cut: `bin/repkger` is still `REPKGER_VERSION`
+0.5.2 and tags/releases end at `v0.5.2` (2026-08-29), so the 2026-11-30 fix is
+committed source, not a shipped asset.
+
+**What the 2026-11-30 commit changed** (`test: stop a POSIX-mode syntax error
+from silently skipping phases 6-7`): `sh test/roundtrip.sh` on macOS runs bash
+3.2 in POSIX mode, where process substitution is a syntax error. bash parses
+lazily, so phases 1-5 printed `ok`, the run died entering phase 6 and still
+exited 0 — the `.dmg`/`.bundle`/`.zip` input cases and all of script
+sanitization had never run. The fix replaces process substitution with
+capture-then-match; the commit records **112 checks, 0 failed, phases 1-7
+reached**. `AGENTS.md` and `NOTES.md` carry the rule (gate on `sh -n`, no
+`<(…)` anywhere in the suite).
+
+**Re-verify on this machine** (not run while writing this handoff):
+
+```bash
+sh -n test/roundtrip.sh && sh test/roundtrip.sh    # expect 112 checks, 0 failed
+```
+
+**Outstanding (accurate as of 2026-12-04)**
+
+1. **GUI live window launch is unconfirmed.** The Python/Tk GUI has only been
+   validated headlessly (`python3 gui/repkger_gui.py --smoketest <pkg>`); open
+   `build/Repkger.app` in a graphical session once and click through
+   install → inspect → uninstall.
+2. **`TAP_TOKEN` is still unset** on `ksl-testing/repkger` (repo-scope PAT).
+   Releases publish without it; the tap-update step prints a skip. Locally,
+   `scripts/update-tap.sh` works with `TAP_TOKEN=$(gh auth token)`.
+3. **Historical v0.1.0 `~/Applications` rewrite damage** on this machine is not
+   reversed. The tool can no longer cause it; the procedure is in `llms.md` →
+   "Old v0.1.0 damage reversal".
+4. **Noren Hodoki plugin** still builds through the AppleScript droplet
+   (`gui/Repkger.applescript`); the Tk GUI is not wired for that brand.
+5. **`scripts/release-gh.sh` remains a placeholder.** Releases are cut by hand:
+   `scripts/release.sh` (test → app → dist → `gh release create`) then
+   `scripts/update-tap.sh`.
+
+Already closed elsewhere in this file: Unity Editor rootless install test
+(2026-08-18, v0.3.0), tap formula + cask (2026-08-29), v0.5.2 release
+(2026-08-29). Sections below are kept as history; where they still say "NOT
+committed" or "pending", treat this section as authoritative.
 
 ## Session update (2026-08-27) — .dmg fixes + homebrew-tap integration
 

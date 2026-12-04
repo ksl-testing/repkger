@@ -1,4 +1,20 @@
-# STATUS — 2026-08-29 (v0.5.2)
+# STATUS — 2026-12-04 (v0.5.2 source; tip of main is the 2026-11-30 test fix)
+
+## Current state (2026-12-04)
+- `main` = `0e11979` (2026-11-30), clean and pushed. `REPKGER_VERSION` is still
+  0.5.2 and the latest tag/release is `v0.5.2` (2026-08-29): the 2026-11-30 fix
+  is committed, not released.
+- 2026-11-30 fix: POSIX-mode process substitution in `test/roundtrip.sh` was a
+  syntax error, so phases 6-7 (dmg/bundle/zip inputs, script sanitization)
+  never ran while the suite still exited 0. Replaced with capture-then-match;
+  the commit records 112 checks, 0 failed, phases 1-7 reached. Gate with
+  `sh -n test/roundtrip.sh` as well as running it.
+- Outstanding: the GUI window has never been launched (headless `--smoketest`
+  only); `TAP_TOKEN` unset; v0.1.0 `~/Applications` damage unreversed; Noren
+  Hodoki still on the AppleScript droplet; `scripts/release-gh.sh` still a
+  placeholder.
+- The sections below are the 2026-08-29 record; read them as history. Where
+  they describe work as pending, this section wins.
 
 ## v0.5.2 — what shipped (2026-08-29)
 - **GUI is Python/Tk** (`gui/repkger_gui.py`), built by `scripts/make-gui-app.sh`

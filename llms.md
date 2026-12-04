@@ -1,6 +1,7 @@
 # repkger — LLM handoff doc (read this first)
 
-> Written 2026-08-10, updated 2026-08-29 (v0.5.2). Purpose: let a **cacheless
+> Written 2026-08-10, updated 2026-12-04 (v0.5.2 source; the 2026-11-30 test
+> fix is the tip of `main`). Purpose: let a **cacheless
 > LLM** (or a human) pick up this project in ≤5 minutes. Everything below is
 > the current truth; re-read files before editing (they may have changed).
 
@@ -189,22 +190,24 @@ PATH="$PWD/bin:$PATH" osascript gui/Repkger.applescript --install /tmp/repkger-f
   dirs on admin machines (GitHub runners) — the original test only passed on
   standard-user machines. 28/28 everywhere now.
 
-## Next milestones (details in llms/ROADMAP.md)
+## Open items (2026-12-04 — details in llms/ROADMAP.md)
 
-1. **Unity Editor rootless install test** (user request; pkg downloaded at
-   `~/Downloads/Unity-6000.3.22f1.pkg`, 5,133,313,381 bytes — sha256
-   verify before use). Source URL:
-   `https://download.unity3d.com/download_unity/1c726e1fb402/MacEditorInstaller/Unity.pkg`
-   (6000.3.22f1 LTS; hash via
-   `services.api.unity.com/unity/editor/release/v1/releases`). Plan:
-   inspect → `install --home $HOME --yes` → launch Unity.app once →
-   `uninstall` to verify reversal. See HANDOFF pending step 1.
-2. **Release re-run**: this session's push auto-triggers the fixed pipeline
-   (test fix in `test/roundtrip.sh`); verify `gh release view v0.2.0` and add
-   the `TAP_TOKEN` secret.
-3. Reverse the historical ~/Applications damage (procedure below).
-4. ~~Brew formula pipeline~~ — DONE (see below; TAP_TOKEN still needed).
-5. First publish — in progress via the pipeline (see item 2).
+- **GUI live window launch** is unconfirmed; the Tk GUI has only been validated
+  headlessly (`--smoketest`). Open `build/Repkger.app` on a graphical session.
+- **`TAP_TOKEN`** (repo-scope PAT) is still unset on `ksl-testing/repkger`; the
+  release workflow's tap-update step skips without it.
+- **Historical v0.1.0 `~/Applications` rewrite damage** on this machine is not
+  reversed (procedure below). The tool can no longer cause it.
+- **Noren Hodoki plugin** still builds through the AppleScript droplet; the Tk
+  GUI is not wired for that brand.
+- **`scripts/release-gh.sh` is still a placeholder** — releases are cut by hand
+  with `gh release create` (`scripts/release.sh` + `scripts/update-tap.sh`).
+- Re-verify the suite after the 2026-11-30 fix:
+  `sh -n test/roundtrip.sh && sh test/roundtrip.sh` (112 checks, phases 1-7).
+
+Done since the old milestone list: Unity Editor rootless install test
+(2026-08-18, v0.3.0), tap formula + cask published, v0.5.2 released
+(2026-08-29). Tags end at `v0.5.2`; the 2026-11-30 fix is not in a release.
 
 ## Old v0.1.0 damage reversal (still pending)
 
